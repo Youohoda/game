@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لعبة جمع العملات</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: linear-gradient(to bottom, #111, #222);
+      font-family: Arial, sans-serif;
+      color: white;
+    }
+
+    #gameArea {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #player {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      background: #4c1bff;
+      border-radius: 12px;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      box-shadow: 0 0 20px #4c1bff;
+    }
+
+    .coin {
+      position: absolute;
+      width: 40px;
+      height: 40px;
+      background: gold;
+      border-radius: 50%;
+      box-shadow: 0 0 15px gold;
+    }
+
+    #score {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      font-size: 28px;
+      font-weight: bold;
+      z-index: 100;
+    }
+
+    #gameOver {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 50px;
+      display: none;
+      text-align: center;
+    }
+
+    #restartBtn {
+      margin-top: 20px;
+      padding: 12px 24px;
+      font-size: 20px;
+      border: none;
+      border-radius: 10px;
+      background: #4c1bff;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div id="gameArea">
+    <div id="score">Score: 0</div>
+    <div id="player"></div>
+    <div id="gameOver">
+      انتهت اللعبة
+      <br />
+      <button id="restartBtn" onclick="restartGame()">إعادة اللعب</button>
+    </div>
+  </div>
+
+  <script>
+    const player = document.getElementById("player");
+    const gameArea = document.getElementById("gameArea");
+    const scoreText = document.getElementById("score");
+    const gameOverText = document.getElementById("gameOver");
+
+    let playerX = window.innerWidth / 2 - 30;
+    let score = 0;
+    let gameRunning = true;
+
+    document.addEventListener("mousemove", (e) => {
+      if (!gameRunning) return;
+      playerX = e.clientX - 30;
+      player.style.left = playerX + "px";
+    });
+
+    function createCoin() {
+      if (!gameRunning) return;
+
+      const coin = document.createElement("div");
+      coin.classList.add("coin");
+      coin.style.left = Math.random() * (window.innerWidth - 40) + "px";
+      coin.style.top = "-50px";
+
+      gameArea.appendChild(coin);
+
+      let coinY = -50;
+
+      const fall = setInterval(() => {
+        if (!gameRunning) {
+          clearInterval(fall);
+          coin.remove();
+          return;
+        }
+
+        coinY += 5;
+        coin.style.top = coinY + "px";
+
+        const coinRect = coin.getBoundingClientRect();
+        const playerRect = player.getBoundingClientRect();
+
+        if (
+          coinRect.left < playerRect.right &&
+          coinRect.right > playerRect.left &&
+          coinRect.top < playerRect.bottom &&
+          coinRect.bottom > playerRect.top
+        ) {
+          score++;
+          scoreText.innerText = "Score: " + score;
+          clearInterval(fall);
+          coin.remove();
+        }
+
+        if (coinY > window.innerHeight) {
+          clearInterval(fall);
+          coin.remove();
+          endGame();
+        }
+      }, 20);
+    }
+
+    function endGame() {
+      gameRunning = false;
+      gameOverText.style.display = "block";
+    }
+
+    function restartGame() {
+      location.reload();
+    }
+
+    setInterval(createCoin, 1000);
+  </script>
+</body>
+</html>
